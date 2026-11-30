@@ -93,7 +93,7 @@ onUnmounted(() => {
             </div>
             <div class="min-w-0 flex-1">
                 <h1 :title="project.name || displayUrl(project.url)" class="ui-title line-clamp-2 wrap-anywhere">{{ project.name || displayUrl(project.url) }}</h1>
-                <a :href="href(projectSite)" :title="displayUrl(project.url)" target="_blank" rel="noreferrer" class="inline-block truncate text-xs text-ui-muted hover:text-ui-accent">{{ displayUrl(project.url) }}</a>
+                <a :href="href(projectSite)" :title="displayUrl(project.url)" target="_blank" rel="noreferrer" class="inline-block max-w-full truncate align-top text-xs text-ui-muted hover:text-ui-accent">{{ displayUrl(project.url) }}</a>
             </div>
             <PipelineBadge v-if="pipelineBadgePreference.enabled" :repository="project.git" />
         </header>

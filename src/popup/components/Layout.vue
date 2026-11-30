@@ -13,7 +13,12 @@ const modelItemMenu = defineModel()
 const search = defineModel('search', { type: String, default: '' })
 const emit = defineEmits(['search', 'open-protection'])
 const searchInput = ref(null), content = ref(null)
-onMounted(() => nextTick(() => searchInput.value?.$el?.focus()).catch(() => {}))
+onMounted(async () => {
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        await nextTick()
+        searchInput.value?.$el?.focus()
+    }
+})
 const locking = ref(false), lockError = ref(''), lockConfirmation = ref(false)
 const openingTicket = ref(false), ticketError = ref('')
 const pasteSearch = async event => {
@@ -58,7 +63,7 @@ const confirmLock = () => {
 <template>
     <div
         class="ui-background flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden text-ui-text">
-        <nav id="menu" aria-label="Основная навигация" class="fixed inset-x-3 top-2 z-10 flex items-center gap-1 rounded-panel border border-ui-border bg-ui-panel/95 p-1 shadow-lg backdrop-blur-sm">
+        <nav id="menu" aria-label="Основная навигация" class="z-10 mx-3 mt-2 mb-2.5 flex shrink-0 items-center gap-1 rounded-panel border border-ui-border bg-ui-panel/95 p-1 shadow-lg backdrop-blur-sm">
             <IconButton label="Сайт" @click="modelItemMenu = 'site'">
                 <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z" />
@@ -71,7 +76,7 @@ const confirmLock = () => {
                 <svg class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ui-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
                     <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />
                 </svg>
-                <Input ref="searchInput" v-model="search" type="search" aria-label="Поиск сервисов и проектов" placeholder="Поиск проектов и сервисов" autocomplete="off"
+                <Input ref="searchInput" v-model="search" type="search" aria-label="Поиск сервисов и проектов" placeholder="Поиск" autocomplete="off"
                     class="pr-2 pl-8 text-xs"
                     @click="emit('search')" @keydown.enter.prevent="emit('search')" @paste="pasteSearch" />
             </label>
@@ -88,7 +93,7 @@ const confirmLock = () => {
                 </svg>
             </IconButton>
         </nav>
-        <div ref="content" class="app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto pt-16" :class="modelItemMenu === 'seo' ? 'pb-0' : 'pb-6'">
+        <div ref="content" class="app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" :class="modelItemMenu === 'seo' ? 'pb-0' : 'pb-6'">
             <p v-if="refreshJob.running" role="status" class="mx-4 mb-3 flex items-center gap-2 text-xs text-ui-accent"><span class="ui-loading" aria-hidden="true"></span>Загрузка данных: {{ refreshJob.completed }} / {{ refreshJob.total }}</p>
             <Notification v-if="lockError" :text="lockError" />
             <Notification v-if="ticketError" :text="ticketError" />

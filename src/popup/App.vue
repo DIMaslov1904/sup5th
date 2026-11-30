@@ -9,7 +9,6 @@ import UnlockModal from './components/UnlockModal.vue'
 import Intro from './views/Intro.vue'
 import Site from './views/Site.vue'
 import Projects from './views/Projects.vue'
-import Settings from './views/Settings.vue'
 import { connectBackgroundState } from './backgroundState.js'
 import Preloader from './components/ui/Preloader.vue'
 import NotificationHost from './components/ui/NotificationHost.vue'
@@ -18,6 +17,7 @@ import Button from './components/ui/Button.vue'
 import { useSetupState } from './setupState.js'
 const Welcome = defineAsyncComponent(() => import('./views/Welcome.vue'))
 const { settings: setupSettings, ready: setupReady, step: setupStep, error: setupError, retry: retrySetup } = useSetupState()
+const Settings = defineAsyncComponent(() => import('./views/Settings.vue'))
 const Tools = defineAsyncComponent(() => import('./views/Tools.vue'))
 const Tickets = defineAsyncComponent(() => import('./views/Tickets.vue'))
 const SeoPanel = defineAsyncComponent(() => import('./components/SeoPanel.vue'))
@@ -83,7 +83,9 @@ onMounted(() => {
     if (message?.type !== 'restore') return
     let restoredView = message.state.view
     if (restoredView === 'seo') {
-      const [tab] = await extensionApi.tabs.query({ active: true, currentWindow: true })
+      let tab
+      try { [tab] = await extensionApi.tabs.query({ active: true, currentWindow: true }) }
+      catch (error) { console.warn('[popup] restore SEO tab', error) }
       if (tab?.id !== message.state.seoTabId || tab?.url !== message.state.seoUrl) restoredView = 'site'
     }
     view.value = restoredView

@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
             : {})
         }
       },
-      modulePreload: false
+      modulePreload: { polyfill: false }
     },
     server: {
       watch: {

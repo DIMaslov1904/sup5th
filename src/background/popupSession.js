@@ -67,17 +67,18 @@ export const registerPopupSession = () => {
         })
         enqueue(async () => {
             try {
-                await expire()
-                await extensionApi.alarms.clear(POPUP_EXPIRY_ALARM)
-                const entries = await readSeo()
-                Object.values(entries).forEach(entry => { entry.expiresAt = null })
-                await writeSeo(entries)
                 state = restorePopupState(await sessionGet(POPUP_STATE_KEY))
                 await sessionRemove(POPUP_STATE_KEY)
             } catch (error) {
                 console.warn('[popup] restore state', error)
             }
             if (!disconnected) port.postMessage({ type: 'restore', state })
+
+            // The UI can render while the queue prepares the cached SEO reports.
+            await extensionApi.alarms.clear(POPUP_EXPIRY_ALARM)
+            const entries = await readSeo()
+            Object.values(entries).forEach(entry => { entry.expiresAt = null })
+            await writeSeo(entries)
         })
     })
 }
